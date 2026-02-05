@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="vi" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trò Chơi Ghép Nối - Sinh Học</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    body {
+      box-sizing: border-box;
+      font-family: 'Quicksand', sans-serif;
+    }
+    
+    .gradient-bg {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    
+    .card-shadow {
+      box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+    }
+    
+    .left-item {
+      background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+      transition: all 0.3s ease;
+    }
+    
+    .left-item:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(168, 237, 234, 0.4);
+    }
+    
+    .left-item.selected {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      transform: scale(1.02);
+    }
+    
+    .left-item.matched {
+      background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+      color: white;
+    }
+    
+    .right-item {
+      background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+      transition: all 0.3s ease;
+    }
+    
+    .right-item:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(252, 182, 159, 0.4);
+    }
+    
+    .right-item.selected {
+      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      color: white;
+      transform: scale(1.02);
+    }
+    
+    .right-item.matched {
+      background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+      color: white;
+    }
+    
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      transition: all 0.3s ease;
+    }
+    
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+    }
+    
+    .score-badge {
+      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    }
+    
+    .time-badge {
+      background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    }
+    
+    .leaderboard-item {
+      background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+    }
+    
+    .leaderboard-item:nth-child(1) {
+      background: linear-gradient(135deg, #f5af19 0%, #f12711 100%);
+      color: white;
+    }
+    
+    .leaderboard-item:nth-child(2) {
+      background: linear-gradient(135deg, #bdc3c7 0%, #2c3e50 100%);
+      color: white;
+    }
+    
+    .leaderboard-item:nth-child(3) {
+      background: linear-gradient(135deg, #cd7f32 0%, #8b4513 100%);
+      color: white;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+    
+    .animate-pulse-slow {
+      animation: pulse 2s ease-in-out infinite;
+    }
+    
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .slide-in {
+      animation: slideIn 0.5s ease-out forwards;
+    }
+    
+    .confetti {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      pointer-events: none;
+      z-index: 1000;
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+ </head>
+ <body class="h-full overflow-auto">
+  <div id="app" class="min-h-full w-full gradient-bg p-4"><!-- Màn hình đăng ký -->
+   <div id="register-screen" class="flex items-center justify-center min-h-full">
+    <div class="bg-white rounded-3xl card-shadow p-8 w-full max-w-md slide-in">
+     <div class="text-center mb-8">
+      <div class="text-6xl mb-4">
+       🧬
+      </div>
+      <h1 id="main-title" class="text-2xl font-bold text-gray-800 mb-2">TRÒ CHƠI GHÉP NỐI</h1>
+      <p id="lesson-title" class="text-purple-600 font-semibold">Bài 16: Tương tác giữa kiểu gene với môi trường và thành tựu chọn giống</p>
+     </div>
+     <div class="space-y-4">
+      <div><label class="block text-gray-700 font-semibold mb-2">🏷️ Tên nhóm</label> <input type="text" id="group-name" placeholder="Nhập tên nhóm của bạn" class="w-full px-4 py-3 rounded-xl border-2 border-purple-200 focus:border-purple-500 focus:outline-none transition-colors">
+      </div>
+      <div><label class="block text-gray-700 font-semibold mb-2">🏫 Lớp</label> <input type="text" id="class-name" placeholder="Ví dụ: 12A1" class="w-full px-4 py-3 rounded-xl border-2 border-purple-200 focus:border-purple-500 focus:outline-none transition-colors">
+      </div><button id="start-btn" class="w-full btn-primary text-white font-bold py-4 rounded-xl text-lg mt-6"> 🚀 BẮT ĐẦU CHƠI </button>
+     </div>
+     <div class="mt-6 text-center text-gray-500 text-sm">
+      <p>📋 Ghép nối 20 cặp nội dung</p>
+      <p>✅ Đúng +1 điểm | ❌ Sai không trừ điểm</p>
+     </div>
+    </div>
+   </div><!-- Màn hình chơi game -->
+   <div id="game-screen" class="hidden min-h-full">
+    <div class="bg-white rounded-3xl card-shadow p-4 mb-4">
+     <div class="flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-4">
+       <div class="score-badge text-white px-4 py-2 rounded-xl font-bold">
+        ⭐ Điểm: <span id="score">0</span>/20
+       </div>
+       <div class="time-badge text-white px-4 py-2 rounded-xl font-bold">
+        ⏱️ <span id="timer">00:00</span>
+       </div>
+      </div>
+      <div class="text-gray-700 font-semibold">
+       👥 <span id="display-group"></span> - <span id="display-class"></span>
+      </div>
+     </div>
+    </div>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4"><!-- Cột trái - Xanh -->
+     <div class="bg-white/90 rounded-2xl p-4">
+      <h2 class="text-center font-bold text-teal-600 mb-4 text-lg">📘 KHÁI NIỆM / THUẬT NGỮ</h2>
+      <div id="left-column" class="space-y-2"></div>
+     </div><!-- Cột phải - Hồng -->
+     <div class="bg-white/90 rounded-2xl p-4">
+      <h2 class="text-center font-bold text-pink-600 mb-4 text-lg">📝 ĐỊNH NGHĨA / NỘI DUNG</h2>
+      <div id="right-column" class="space-y-2"></div>
+     </div>
+    </div>
+   </div><!-- Màn hình kết quả -->
+   <div id="result-screen" class="hidden flex items-center justify-center min-h-full">
+    <div class="bg-white rounded-3xl card-shadow p-8 w-full max-w-2xl slide-in">
+     <div class="text-center mb-8">
+      <div class="text-6xl mb-4">
+       🎉
+      </div>
+      <h1 class="text-3xl font-bold text-gray-800 mb-2">HOÀN THÀNH!</h1>
+      <p class="text-purple-600 font-semibold" id="result-group"></p>
+     </div>
+     <div class="grid grid-cols-2 gap-4 mb-8">
+      <div class="score-badge text-white p-6 rounded-2xl text-center">
+       <div class="text-4xl font-bold" id="final-score">
+        0
+       </div>
+       <div class="text-lg">
+        Điểm số
+       </div>
+      </div>
+      <div class="time-badge text-white p-6 rounded-2xl text-center">
+       <div class="text-4xl font-bold" id="final-time">
+        00:00
+       </div>
+       <div class="text-lg">
+        Thời gian
+       </div>
+      </div>
+     </div>
+     <div class="mb-8">
+      <h2 class="text-xl font-bold text-gray-800 mb-4 text-center">🏆 BẢNG XẾP HẠNG</h2>
+      <div id="leaderboard" class="space-y-2 max-h-64 overflow-y-auto"></div>
+     </div><button id="play-again-btn" class="w-full btn-primary text-white font-bold py-4 rounded-xl text-lg"> 🔄 CHƠI LẠI </button>
+    </div>
+   </div>
+  </div>
+  <script>
+    const defaultConfig = {
+      game_title: "TRÒ CHƠI GHÉP NỐI",
+      lesson_title: "Bài 16: Tương tác giữa kiểu gene với môi trường và thành tựu chọn giống"
+    };
+
+    const matchingData = [
+      { id: 1, left: "Mức phản ứng", right: "Tập hợp các kiểu hình của cùng một kiểu gene tương ứng với các môi trường khác nhau" },
+      { id: 2, left: "Thường biến", right: "Những biến đổi kiểu hình của cùng một kiểu gen, phát sinh trong đời cá thể dưới tác động của môi trường" },
+      { id: 3, left: "Kiểu gene", right: "Tổ hợp toàn bộ các gene trong tế bào của cơ thể sinh vật" },
+      { id: 4, left: "Kiểu hình", right: "Tập hợp toàn bộ các tính trạng của cơ thể sinh vật" },
+      { id: 5, left: "Tính trạng số lượng", right: "Tính trạng do nhiều gene quy định, chịu ảnh hưởng nhiều của môi trường, có mức phản ứng rộng" },
+      { id: 6, left: "Tính trạng chất lượng", right: "Tính trạng do một hoặc vài gene quy định, ít chịu ảnh hưởng của môi trường, có mức phản ứng hẹp" },
+      { id: 7, left: "Chọn giống", right: "Lĩnh vực khoa học và thực tiễn nhằm tạo ra giống mới hoặc cải tiến giống cũ" },
+      { id: 8, left: "Giống", right: "Quần thể sinh vật do con người tạo ra, có đặc điểm di truyền ổn định và năng suất cao" },
+      { id: 9, left: "Lai giống", right: "Phương pháp cho giao phối giữa hai cá thể khác nhau về kiểu gene để tạo ra con lai" },
+      { id: 10, left: "Ưu thế lai", right: "Hiện tượng con lai có sức sống, khả năng sinh trưởng và năng suất cao hơn bố mẹ" },
+      { id: 11, left: "Thoái hóa giống", right: "Hiện tượng các thế hệ sau có sức sống và năng suất giảm dần do tự thụ phấn hoặc giao phối gần" },
+      { id: 12, left: "Chọn lọc hàng loạt", right: "Phương pháp chọn từ quần thể nhiều cá thể có kiểu hình mong muốn để làm giống" },
+      { id: 13, left: "Chọn lọc cá thể", right: "Phương pháp chọn một số cá thể tốt nhất, nhân lên thành dòng riêng rẽ để đánh giá" },
+      { id: 14, left: "Gây đột biến", right: "Phương pháp sử dụng tác nhân vật lý hoặc hóa học để tạo ra các biến dị di truyền" },
+      { id: 15, left: "Công nghệ gene", right: "Quy trình kỹ thuật tạo ra sinh vật có gene bị biến đổi hoặc gene lạ" },
+      { id: 16, left: "Sinh vật chuyển gene", right: "Sinh vật có hệ gene được bổ sung gene từ sinh vật khác" },
+      { id: 17, left: "Lai xa", right: "Phép lai giữa hai cá thể thuộc hai loài khác nhau" },
+      { id: 18, left: "Đa bội hóa", right: "Phương pháp làm tăng số bộ nhiễm sắc thể trong tế bào" },
+      { id: 19, left: "Nuôi cấy mô tế bào", right: "Kỹ thuật nuôi các tế bào hoặc mô thực vật trong môi trường nhân tạo" },
+      { id: 20, left: "Nhân bản vô tính", right: "Phương pháp tạo ra cá thể mới có kiểu gene giống hệt cá thể cho nhân" }
+    ];
+
+    let gameState = {
+      groupName: "",
+      className: "",
+      score: 0,
+      startTime: null,
+      timerInterval: null,
+      selectedLeft: null,
+      selectedRight: null,
+      matchedPairs: [],
+      leftItems: [],
+      rightItems: []
+    };
+
+    let allRecords = [];
+
+    const dataHandler = {
+      onDataChanged(data) {
+        allRecords = data;
+        updateLeaderboard();
+      }
+    };
+
+    async function initApp() {
+      await window.dataSdk.init(dataHandler);
+      
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange: async (config) => {
+          document.getElementById('main-title').textContent = config.game_title || defaultConfig.game_title;
+          document.getElementById('lesson-title').textContent = config.lesson_title || defaultConfig.lesson_title;
+        },
+        mapToCapabilities: (config) => ({
+          recolorables: [],
+          borderables: [],
+          fontEditable: undefined,
+          fontSizeable: undefined
+        }),
+        mapToEditPanelValues: (config) => new Map([
+          ["game_title", config.game_title || defaultConfig.game_title],
+          ["lesson_title", config.lesson_title || defaultConfig.lesson_title]
+        ])
+      });
+
+      setupEventListeners();
+    }
+
+    function setupEventListeners() {
+      document.getElementById('start-btn').addEventListener('click', startGame);
+      document.getElementById('play-again-btn').addEventListener('click', resetGame);
+    }
+
+    function shuffleArray(array) {
+      const shuffled = [...array];
+      for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      }
+      return shuffled;
+    }
+
+    function startGame() {
+      const groupName = document.getElementById('group-name').value.trim();
+      const className = document.getElementById('class-name').value.trim();
+
+      if (!groupName || !className) {
+        showInlineError('Vui lòng nhập đầy đủ tên nhóm và lớp!');
+        return;
+      }
+
+      gameState.groupName = groupName;
+      gameState.className = className;
+      gameState.score = 0;
+      gameState.matchedPairs = [];
+      gameState.selectedLeft = null;
+      gameState.selectedRight = null;
+
+      document.getElementById('display-group').textContent = groupName;
+      document.getElementById('display-class').textContent = className;
+
+      gameState.leftItems = shuffleArray(matchingData);
+      gameState.rightItems = shuffleArray(matchingData);
+
+      renderGameItems();
+      startTimer();
+
+      document.getElementById('register-screen').classList.add('hidden');
+      document.getElementById('game-screen').classList.remove('hidden');
+      document.getElementById('result-screen').classList.add('hidden');
+    }
+
+    function showInlineError(message) {
+      const existingError = document.querySelector('.inline-error');
+      if (existingError) existingError.remove();
+
+      const errorDiv = document.createElement('div');
+      errorDiv.className = 'inline-error bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-xl mt-4 text-center';
+      errorDiv.textContent = message;
+
+      document.getElementById('start-btn').parentNode.insertBefore(errorDiv, document.getElementById('start-btn').nextSibling);
+
+      setTimeout(() => errorDiv.remove(), 3000);
+    }
+
+    function renderGameItems() {
+      const leftColumn = document.getElementById('left-column');
+      const rightColumn = document.getElementById('right-column');
+
+      leftColumn.innerHTML = '';
+      rightColumn.innerHTML = '';
+
+      gameState.leftItems.forEach((item, index) => {
+        const div = document.createElement('div');
+        div.className = 'left-item p-3 rounded-xl cursor-pointer font-semibold text-gray-800 text-sm';
+        div.dataset.id = item.id;
+        div.dataset.index = index;
+        div.textContent = item.left;
+        div.addEventListener('click', () => selectLeft(item.id, index));
+        leftColumn.appendChild(div);
+      });
+
+      gameState.rightItems.forEach((item, index) => {
+        const div = document.createElement('div');
+        div.className = 'right-item p-3 rounded-xl cursor-pointer text-gray-800 text-sm';
+        div.dataset.id = item.id;
+        div.dataset.index = index;
+        div.textContent = item.right;
+        div.addEventListener('click', () => selectRight(item.id, index));
+        rightColumn.appendChild(div);
+      });
+    }
+
+    function selectLeft(id, index) {
+      if (gameState.matchedPairs.includes(id)) return;
+
+      document.querySelectorAll('.left-item').forEach(el => {
+        if (!gameState.matchedPairs.includes(parseInt(el.dataset.id))) {
+          el.classList.remove('selected');
+        }
+      });
+
+      const element = document.querySelector(`.left-item[data-index="${index}"]`);
+      element.classList.add('selected');
+      gameState.selectedLeft = id;
+
+      checkMatch();
+    }
+
+    function selectRight(id, index) {
+      if (gameState.matchedPairs.includes(id)) return;
+
+      document.querySelectorAll('.right-item').forEach(el => {
+        if (!gameState.matchedPairs.includes(parseInt(el.dataset.id))) {
+          el.classList.remove('selected');
+        }
+      });
+
+      const element = document.querySelector(`.right-item[data-index="${index}"]`);
+      element.classList.add('selected');
+      gameState.selectedRight = id;
+
+      checkMatch();
+    }
+
+    function checkMatch() {
+      if (gameState.selectedLeft === null || gameState.selectedRight === null) return;
+
+      if (gameState.selectedLeft === gameState.selectedRight) {
+        gameState.score++;
+        gameState.matchedPairs.push(gameState.selectedLeft);
+
+        document.getElementById('score').textContent = gameState.score;
+
+        const leftEl = document.querySelector(`.left-item[data-id="${gameState.selectedLeft}"]`);
+        const rightEl = document.querySelector(`.right-item[data-id="${gameState.selectedRight}"]`);
+
+        leftEl.classList.remove('selected');
+        rightEl.classList.remove('selected');
+        leftEl.classList.add('matched');
+        rightEl.classList.add('matched');
+
+        createConfetti();
+
+        if (gameState.matchedPairs.length === 20) {
+          setTimeout(endGame, 500);
+        }
+      } else {
+        setTimeout(() => {
+          document.querySelectorAll('.left-item.selected, .right-item.selected').forEach(el => {
+            el.classList.remove('selected');
+          });
+        }, 300);
+      }
+
+      gameState.selectedLeft = null;
+      gameState.selectedRight = null;
+    }
+
+    function startTimer() {
+      gameState.startTime = Date.now();
+      gameState.timerInterval = setInterval(updateTimer, 1000);
+    }
+
+    function updateTimer() {
+      const elapsed = Math.floor((Date.now() - gameState.startTime) / 1000);
+      const minutes = Math.floor(elapsed / 60).toString().padStart(2, '0');
+      const seconds = (elapsed % 60).toString().padStart(2, '0');
+      document.getElementById('timer').textContent = `${minutes}:${seconds}`;
+    }
+
+    function getElapsedTime() {
+      return Math.floor((Date.now() - gameState.startTime) / 1000);
+    }
+
+    function formatTime(seconds) {
+      const mins = Math.floor(seconds / 60).toString().padStart(2, '0');
+      const secs = (seconds % 60).toString().padStart(2, '0');
+      return `${mins}:${secs}`;
+    }
+
+    async function endGame() {
+      clearInterval(gameState.timerInterval);
+
+      const timeSeconds = getElapsedTime();
+
+      document.getElementById('result-group').textContent = `${gameState.groupName} - ${gameState.className}`;
+      document.getElementById('final-score').textContent = gameState.score;
+      document.getElementById('final-time').textContent = formatTime(timeSeconds);
+
+      document.getElementById('game-screen').classList.add('hidden');
+      document.getElementById('result-screen').classList.remove('hidden');
+
+      if (allRecords.length >= 999) {
+        console.error('Đã đạt giới hạn 999 bản ghi');
+        return;
+      }
+
+      const result = await window.dataSdk.create({
+        group_name: gameState.groupName,
+        class_name: gameState.className,
+        score: gameState.score,
+        time_seconds: timeSeconds,
+        completed_at: new Date().toISOString()
+      });
+
+      if (!result.isOk) {
+        console.error('Lỗi lưu kết quả');
+      }
+    }
+
+    function updateLeaderboard() {
+      const leaderboardEl = document.getElementById('leaderboard');
+      if (!leaderboardEl) return;
+
+      const sorted = [...allRecords].sort((a, b) => {
+        if (b.score !== a.score) return b.score - a.score;
+        return a.time_seconds - b.time_seconds;
+      });
+
+      leaderboardEl.innerHTML = '';
+
+      sorted.slice(0, 10).forEach((record, index) => {
+        const div = document.createElement('div');
+        div.className = 'leaderboard-item p-4 rounded-xl flex justify-between items-center';
+        
+        const medal = index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : `#${index + 1}`;
+        
+        div.innerHTML = `
+          <div class="flex items-center gap-3">
+            <span class="text-xl font-bold">${medal}</span>
+            <div>
+              <div class="font-bold">${record.group_name}</div>
+              <div class="text-sm opacity-80">${record.class_name}</div>
+            </div>
+          </div>
+          <div class="text-right">
+            <div class="font-bold">⭐ ${record.score}/20</div>
+            <div class="text-sm">⏱️ ${formatTime(record.time_seconds)}</div>
+          </div>
+        `;
+        
+        leaderboardEl.appendChild(div);
+      });
+
+      if (sorted.length === 0) {
+        leaderboardEl.innerHTML = '<div class="text-center text-gray-500 py-4">Chưa có kết quả nào</div>';
+      }
+    }
+
+    function resetGame() {
+      document.getElementById('group-name').value = '';
+      document.getElementById('class-name').value = '';
+      document.getElementById('score').textContent = '0';
+      document.getElementById('timer').textContent = '00:00';
+
+      document.getElementById('result-screen').classList.add('hidden');
+      document.getElementById('game-screen').classList.add('hidden');
+      document.getElementById('register-screen').classList.remove('hidden');
+    }
+
+    function createConfetti() {
+      const colors = ['#f093fb', '#f5576c', '#4facfe', '#00f2fe', '#43e97b', '#38f9d7', '#fa709a', '#fee140'];
+      
+      for (let i = 0; i < 20; i++) {
+        const confetti = document.createElement('div');
+        confetti.className = 'confetti';
+        confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        confetti.style.left = Math.random() * 100 + '%';
+        confetti.style.top = '-10px';
+        confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+        document.body.appendChild(confetti);
+
+        const animation = confetti.animate([
+          { transform: 'translateY(0) rotate(0deg)', opacity: 1 },
+          { transform: `translateY(100%) rotate(${Math.random() * 720}deg)`, opacity: 0 }
+        ], {
+          duration: 1000 + Math.random() * 1000,
+          easing: 'cubic-bezier(0.25, 0.46, 0.45, 0.94)'
+        });
+
+        animation.onfinish = () => confetti.remove();
+      }
+    }
+
+    initApp();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9c90d9d25153099c',t:'MTc3MDI3ODE4My4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
